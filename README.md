@@ -1,151 +1,184 @@
-Real-time Pair Programming App (FastAPI + React + WebSockets)
+📘 Real-time Pair Programming Prototype
 
-A full-stack real-time collaborative code editor with room-based WebSockets, mocked AI autocomplete, and persistent PostgreSQL storage.
+A simplified real-time pair-programming application built using FastAPI, WebSockets, React, TypeScript, and Redux Toolkit.
+
+Two users can:
+
+Join the same room
+
+Edit code collaboratively in real time
+
+Receive mocked AI autocomplete suggestions
+
+Persist code state across reloads (PostgreSQL)
 
 🚀 Tech Stack
 Backend
+
+Python
 
 FastAPI
 
 WebSockets
 
+Async SQLAlchemy
+
 PostgreSQL
 
-SQLAlchemy
-
-Asyncpg
-
-Render (Deployment)
+Pydantic
 
 Frontend
 
-React + TypeScript
+React
+
+TypeScript
 
 Redux Toolkit
 
 Vite
 
-WebSocket client
+WebSockets
 
-Vercel (Deployment)
+✨ Features
+✔ Real-Time Collaborative Editor
 
-📌 Features
-🔹 Real-time Collaborative Editing
+Live code sync between two browsers using WebSockets.
 
-Two users in the same room see each other’s code instantly through WebSockets.
+✔ Room Creation
 
-🔹 Room Creation API
+Simple POST /rooms endpoint generates a unique roomId.
 
-POST /rooms returns a UUID-based room ID.
+✔ Join via URL
 
-🔹 Persistent Code Storage
+Example:
 
-Room code saved to PostgreSQL (cloud).
+http://localhost:5173/room/<roomId>
 
-🔹 AI-style Autocomplete (Mocked)
+✔ Mocked AI Autocomplete
 
-Debounced 600ms API call → returns code snippet suggestion.
+Debounced 600ms after typing → calls:
 
-🔹 In-memory + DB Hybrid Sync
+POST /autocomplete
 
-Fast real-time updates + database persistence.
 
-🔹 Clean Separation of Backend + Frontend
+Returns a suggestion to insert.
 
-Frontend communicates only via REST + WebSockets.
+✔ Persistent Code Storage
 
-🏛 Architecture Overview
-🔸 Backend Architecture
+Room's code is saved to PostgreSQL.
+
+🏗 Backend Folder Structure
 backend/
  ├── app/
- │   ├── main.py                 # App entrypoint + WebSocket routing
- │   ├── database.py             # DB engine & session
- │   ├── models.py               # SQLAlchemy models (Room)
- │   ├── schemas.py              # Pydantic schemas
+ │   ├── main.py
+ │   ├── database.py
+ │   ├── models.py
+ │   ├── schemas.py
+ │   ├── ws_manager.py
  │   ├── routers/
- │   │    ├── rooms.py           # Room creation & fetch
- │   │    └── autocomplete.py    # Mocked suggestion API
- │   ├── services/
- │   │    └── room_service.py    # Cache + DB persistence
- │   └── ws_manager.py           # WebSocket room manager
+ │   │   ├── rooms.py
+ │   │   └── autocomplete.py
+ │   └── services/
+ │       └── room_service.py
  ├── requirements.txt
- └── Dockerfile (optional)
+ └── .env
 
-🔸 Frontend Architecture
+🎨 Frontend Structure
 frontend/
  ├── src/
  │   ├── App.tsx
  │   ├── store.ts
- │   ├── features/editorSlice.ts
- │   ├── components/
- │   │      ├── RoomPage.tsx
- │   │      └── Editor.tsx
- │   └── main.tsx
- ├── package.json
- └── vite.config.ts
+ │   ├── main.tsx
+ │   ├── features/
+ │   │   └── editorSlice.ts
+ │   └── components/
+ │       ├── RoomPage.tsx
+ │       └── Editor.tsx
+ └── package.json
 
-🔄 Data Flow
-User joins room
-
-→ frontend fetches /rooms/<id>
-→ opens WebSocket ws://.../ws/<id>
-→ server sends initial code state
-
-When user types
-
-→ frontend dispatches Redux setCode
-→ sends {"type": "code_change", "code": "..."}
-→ backend updates cache + DB
-→ broadcasts to all clients
-→ all editors update
-
-Autocomplete
-
-→ debounce 600ms
-→ POST /autocomplete
-→ show suggestion
-→ user accepts → inserted + broadcast
-
-🧪 Running Locally
-
-Backend:
-
+🧪 How to Run Locally
+1️⃣ Backend
 cd backend
+source venv/Scripts/activate   # Activate virtualenv
 uvicorn app.main:app --reload
 
 
-Frontend:
+Your backend opens at:
 
+http://127.0.0.1:8000
+
+
+Swagger Docs:
+
+http://127.0.0.1:8000/docs
+
+2️⃣ Frontend
 cd frontend
 npm install
 npm run dev
 
-🚀 Deployment
-Backend (Render):
 
-Start command:
+App runs at:
 
-uvicorn app.main:app --host 0.0.0.0 --port $PORT
+http://localhost:5173
 
-Frontend (Vercel):
-
-Build command:
-
-npm run build
+🧭 Testing Steps
+🟦 1. Create a Room
+POST /rooms
 
 
-Output folder:
+Copy roomId.
 
-dist
+🟩 2. Open room in browser
+http://localhost:5173/room/<roomId>
 
-🛠 Future Improvements
+🟧 3. Open same URL in two tabs
 
-CRDT / Operational Transform for conflict-free editing
+Typing in tab 1 appears in tab 2 → real-time sync works.
 
-Monaco Editor integration
+🟪 4. Test Autocomplete
 
-Cursor & selection sync
+Type:
 
-Auth + user presence
+def 
 
-Cloud-based AI autocomplete (OpenAI)
+
+Wait 600ms → suggestion appears.
+
+⚙ Improvements (If More Time Was Given)
+
+Replace textarea with Monaco Editor (VS Code)
+
+Multi-user cursor position sync
+
+CRDT/OT-based conflict resolution
+
+Persistent user sessions
+
+Cloud deployment + HTTPS WebSockets
+
+Syntax highlighting
+
+Real AI autocompletion (OpenAI API)
+
+📌 Limitations
+
+No authentication
+
+Basic diffing (last-write-wins)
+
+No rate limiting
+
+Editor is plain text (textarea)
+
+🎥 Demo Flow (for evaluator)
+
+Create a room through /rooms endpoint
+
+Open the URL in two browser tabs
+
+Type in one tab → shows in other
+
+Test autocomplete popup
+
+Reload page → previous code persists
